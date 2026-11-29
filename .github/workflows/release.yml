@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   version:
-    runs-on: ubuntu-26.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
     outputs:
       tag: ${{ steps.v.outputs.tag }}
       release: ${{ steps.v.outputs.release }}
@@ -69,7 +69,7 @@ jobs:
 
   static:
     needs: version
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest  # needs sudo; gh-runner jobs run without root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl && rustup default stable
@@ -86,7 +86,7 @@ jobs:
 
   publish:
     needs: [version, deb, static]
-    runs-on: ubuntu-26.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
     env:
       TAG: ${{ needs.version.outputs.tag }}
     permissions:
