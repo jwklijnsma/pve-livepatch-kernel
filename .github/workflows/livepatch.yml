@@ -155,7 +155,7 @@ jobs:
   build:
     needs: plan
     if: needs.plan.outputs.matrix != '[]'
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    runs-on: ubuntu-latest  # needs sudo; gh-runner jobs run without root
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -273,7 +273,7 @@ jobs:
   publish:
     needs: [plan, build]
     if: always() && needs.plan.outputs.matrix != '[]' && needs.plan.result == 'success'
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    runs-on: ubuntu-latest  # needs sudo; gh-runner jobs run without root
     permissions:
       contents: write
       pages: write
